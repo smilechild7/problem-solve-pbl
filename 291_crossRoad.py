@@ -1,29 +1,46 @@
-import sys
+# 교수님이랑 동일 (counter 범위만 변경)
 from collections import deque
 
-# A 오른쪽 D 오른쪽 C 오른쪽 B 오른쪽 A
+n = int(input())
+car = []
+for i in range(1,n+1):
+    t,w = input().split()
+    car.append([i,int(t),w])
 
-N = int(input())
+car.append([n+1, 10**10,'A']) # car list가 비었는지 매번 확인해야 하는 귀찮음을 해결하기 위해 centinal값을 추가
 
-A = deque()
-B = deque()
-C = deque()
-D = deque()
+ans = [-1]*(n+1)
+deq = [deque() for _ in range(4)]
 
-l = []
-ans = []
-# def run(a,b,c,d):   
+carIdx = 0
+counter = 0
 
+while counter <= 10**9 + 4: # 마지막 시간에 차들이 한 번에 올 경우를 대비
+    tempCar = car[carIdx]
+    number, time, w = tempCar
+    while time <= counter:
+        if w == 'A' : deq[0].append(tempCar)
+        elif w == 'B' : deq[1].append(tempCar)
+        elif w == 'C' : deq[2].append(tempCar)
+        else : deq[3].append(tempCar)
+        carIdx += 1 
+        tempCar = car[carIdx]
+        number, time, w = tempCar
+    if deq[0] and deq[1] and deq[2] and deq[3]: break
+    if not deq[0] and not deq[1] and not deq[2] and not deq[3]: 
+        counter = time
+        continue
+    for i in range(4):
+        if deq[i] and not deq[(i+3)%4]:
+            x = deq[i].popleft()
+            number,_,_ = x
+            ans[number] = counter
+            if deq[(i+2)%4] and not deq[(i+1)%4]:
+                x = deq[(i+2)%4].popleft()
+                number,_,_ = x
+                ans[number] = counter
+            break
+    counter += 1
 
-for i in range(N):
-    temp = input().split()
-    l.append((int(temp[0]),temp[1]))
-    ans.append(-1)
-print(l)
-
-t = 0
-
-
-
-
-# N개의 줄을 출력 (i 차량이 도로를 통과한다면 통과하는 시각, 아니면 -1)
+for i in range(1, n+1):
+    print(ans[i])
